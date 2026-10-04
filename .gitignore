@@ -1,0 +1,30 @@
+﻿# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+.venv/
+venv/
+ENV/
+
+# Session & Auth credentials (CRITICAL - DO NOT REMOVE)
+x_auth.json
+brave_session/
+x_user_data/
+
+# Local databases and runtime state
+*.db
+*.sqlite3
+x_agent.db
+daemon_state.json
+live_status.json
+
+# Logs & temp files
+logs/
+*.log
+
+# IDE & OS specifics
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

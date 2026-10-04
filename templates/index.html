@@ -1,0 +1,231 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X Agent | Autonomous Command Center</title>
+    <style>
+        :root {
+            --bg-base: #090a0f;
+            --bg-surface: #0f1218;
+            --bg-subtle: #171b24;
+            --border-dim: #1e2433;
+            --border-strong: #2c3549;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-tertiary: #64748b;
+            --accent: #38bdf8;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --accent-purple: #a855f7;
+            --accent-amber: #f59e0b;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg-base); color: var(--text-primary); font-family: var(--font-sans); padding: 24px 36px 60px; min-height: 100vh; }
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-dim); padding-bottom: 16px; margin-bottom: 20px; }
+        .brand-title { font-size: 16px; font-weight: 700; letter-spacing: 0.05em; }
+        .brand-title span { color: var(--accent); }
+        .engine-status { font-size: 11px; font-family: var(--font-mono); display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; background: var(--bg-subtle); border: 1px solid var(--border-dim); }
+        .status-dot { width: 7px; height: 7px; border-radius: 50%; }
+        .status-running { background: var(--accent-emerald); }
+        .status-cooldown { background: var(--accent-amber); }
+        .status-idle { background: var(--accent-rose); }
+        .btn { font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 5px; cursor: pointer; border: 1px solid var(--border-dim); background: var(--bg-surface); color: var(--text-primary); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-toggle-stop { background: var(--accent-rose); border-color: var(--accent-rose); color: #fff; }
+        .btn-toggle-start { background: var(--accent-emerald); border-color: var(--accent-emerald); color: #fff; }
+        
+        .telemetry-card { background: var(--bg-surface); border: 1px solid var(--border-dim); border-radius: 6px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
+        .telemetry-left { display: flex; align-items: center; gap: 12px; }
+        .telemetry-tag { font-size: 10px; text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 0.08em; padding: 3px 8px; border-radius: 4px; font-weight: 700; background: var(--bg-subtle); border: 1px solid var(--border-dim); color: var(--accent); }
+        .telemetry-detail { font-size: 13px; color: var(--text-primary); }
+        .cooldown-clock { font-family: var(--font-mono); font-size: 12px; color: var(--accent-amber); font-weight: 600; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 20px; }
+        .stat-card { background: var(--bg-surface); border: 1px solid var(--border-dim); border-radius: 6px; padding: 16px 18px; }
+        .stat-label { font-size: 11px; text-transform: uppercase; color: var(--text-tertiary); font-weight: 600; }
+        .stat-val { font-size: 24px; font-family: var(--font-mono); font-weight: 700; margin-top: 4px; }
+
+        .filter-nav { display: flex; gap: 8px; margin-bottom: 16px; }
+        .filter-btn { background: var(--bg-surface); border: 1px solid var(--border-dim); color: var(--text-secondary); font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 4px; cursor: pointer; }
+        .filter-btn.active { background: var(--bg-subtle); border-color: var(--border-strong); color: var(--text-primary); font-weight: 600; }
+
+        .table-wrap { background: var(--bg-surface); border: 1px solid var(--border-dim); border-radius: 6px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+        th { background: #11151e; padding: 10px 16px; border-bottom: 1px solid var(--border-dim); font-size: 11px; text-transform: uppercase; color: var(--text-secondary); }
+        td { padding: 12px 16px; border-bottom: 1px solid var(--border-dim); vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: var(--bg-subtle); }
+
+        .badge { font-size: 11px; font-family: var(--font-mono); font-weight: 700; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; display: inline-block; }
+        .badge-post { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+        .badge-reply { background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); }
+        .badge-quote { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); }
+        .badge-retweet { background: rgba(168, 85, 247, 0.15); color: var(--accent-purple); }
+        .badge-like { background: rgba(244, 63, 94, 0.15); color: var(--accent-rose); }
+
+        .ext-link { color: var(--accent); text-decoration: none; font-size: 12px; font-weight: 500; }
+        .ext-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <div class="brand-title">X.COM <span>/</span> AUTONOMOUS FEED PILOT</div>
+            <div style="font-size: 11px; color: var(--text-tertiary); margin-top: 3px;">
+                Engine: Qwen 3.6 Local &middot; Multi-Action Radar &middot; Persistent Session
+            </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <button class="btn" onclick="window.location.reload()">⟳ Reload</button>
+            <div id="statusBadge" class="engine-status">
+                <span id="statusDot" class="status-dot {% if is_running %}status-running{% else %}status-idle{% endif %}"></span>
+                <span id="statusText">{% if is_running %}Engine Active{% else %}Engine Paused{% endif %}</span>
+            </div>
+            <button id="toggleBtn" class="btn {% if is_running %}btn-toggle-stop{% else %}btn-toggle-start{% endif %}" onclick="toggleEngine()">
+                {% if is_running %}⏹ Stop Engine{% else %}▶ Start Engine{% endif %}
+            </button>
+        </div>
+    </header>
+
+    <div class="telemetry-card">
+        <div class="telemetry-left">
+            <span class="telemetry-tag">QWEN 3.6 RADAR</span>
+            <span class="telemetry-detail" id="telemetryDetail">{{ status_info.detail }}</span>
+        </div>
+        <div class="cooldown-clock" id="cooldownClock">
+            {% if status_info.cooldown_remaining > 0 %}
+                Next Cycle in: {{ status_info.cooldown_remaining // 60 }}m {{ status_info.cooldown_remaining % 60 }}s
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Actions</div>
+            <div class="stat-val" style="color: var(--text-primary);">{{ logs|length }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Replies</div>
+            <div class="stat-val" style="color: var(--accent-emerald);">{{ total_replies }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Quote Tweets</div>
+            <div class="stat-val" style="color: var(--accent-amber);">{{ total_quotes }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Retweets</div>
+            <div class="stat-val" style="color: var(--accent-purple);">{{ total_retweets }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Likes</div>
+            <div class="stat-val" style="color: var(--accent-rose);">{{ total_likes }}</div>
+        </div>
+    </section>
+
+    <div class="filter-nav">
+        <button class="filter-btn active" onclick="filterLogs('all', this)">All ({{ logs|length }})</button>
+        <button class="filter-btn" onclick="filterLogs('reply', this)">Replies ({{ total_replies }})</button>
+        <button class="filter-btn" onclick="filterLogs('quote', this)">Quotes ({{ total_quotes }})</button>
+        <button class="filter-btn" onclick="filterLogs('retweet', this)">Retweets ({{ total_retweets }})</button>
+        <button class="filter-btn" onclick="filterLogs('like', this)">Likes ({{ total_likes }})</button>
+        <button class="filter-btn" onclick="filterLogs('post', this)">Posts ({{ total_posts }})</button>
+    </div>
+
+    <div class="table-wrap">
+        <table id="activityTable">
+            <thead>
+                <tr>
+                    <th style="width: 10%;">Action</th>
+                    <th style="width: 55%;">Detail / Commentary</th>
+                    <th style="width: 20%;">Target Tweet Link</th>
+                    <th style="width: 15%;">Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr data-type="{{ log.action_type }}">
+                    <td><span class="badge badge-{{ log.action_type }}">{{ log.action_type }}</span></td>
+                    <td style="line-height: 1.5;">{{ log.content }}</td>
+                    <td>
+                        {% if log.target_tweet_url %}
+                            <a href="{{ log.target_tweet_url }}" target="_blank" class="ext-link">↗ Open on X</a>
+                        {% else %}
+                            <span style="color: var(--text-tertiary); font-size: 11px;">Direct Post</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-family: var(--font-mono); font-size: 12px; color: var(--text-tertiary);">{{ log.created_at }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 48px; color: var(--text-tertiary);">
+                        No interactions logged yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function filterLogs(type, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const rows = document.querySelectorAll('#activityTable tbody tr');
+            rows.forEach(row => {
+                const action = row.getAttribute('data-type');
+                if (type === 'all' || action === type) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        async function toggleEngine() {
+            await fetch('/api/toggle-daemon', { method: 'POST' });
+            window.location.reload();
+        }
+
+        setInterval(async () => {
+            try {
+                const res = await fetch('/api/live');
+                const data = await res.json();
+                
+                const dot = document.getElementById('statusDot');
+                const text = document.getElementById('statusText');
+                const btn = document.getElementById('toggleBtn');
+                const detail = document.getElementById('telemetryDetail');
+                const clock = document.getElementById('cooldownClock');
+
+                if (data.is_running) {
+                    btn.textContent = '⏹ Stop Engine';
+                    btn.className = 'btn btn-toggle-stop';
+                    if (data.status.phase === 'cooldown') {
+                        dot.className = 'status-dot status-cooldown';
+                        text.textContent = 'In Cooldown';
+                        const mins = Math.floor(data.status.cooldown_remaining / 60);
+                        const secs = data.status.cooldown_remaining % 60;
+                        clock.textContent = `Next Cycle in: ${mins}m ${secs}s`;
+                    } else {
+                        dot.className = 'status-dot status-running';
+                        text.textContent = 'Engine Active';
+                        clock.textContent = '';
+                    }
+                } else {
+                    btn.textContent = '▶ Start Engine';
+                    btn.className = 'btn btn-toggle-start';
+                    dot.className = 'status-dot status-idle';
+                    text.textContent = 'Engine Paused';
+                    clock.textContent = '';
+                }
+                detail.textContent = data.status.detail;
+            } catch (e) {}
+        }, 3000);
+    </script>
+</body>
+</html>
