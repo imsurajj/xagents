@@ -13,7 +13,7 @@ from core.database import init_db, log_activity, get_connection
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BRAIN_PATH = os.path.join(BASE_DIR, "brain.md")
 AUTH_FILE = os.path.join(BASE_DIR, "x_auth.json")
-OLLAMA_URL = "[http://127.0.0.1:11434/api/generate](http://127.0.0.1:11434/api/generate)"
+OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
 MODEL_NAME = "qwen2.5:3b"
 
 def log_terminal(stage, message, level="INFO"):
@@ -88,7 +88,7 @@ def post_standalone_tweet(page):
 
     try:
         log_terminal("POSTER", "Drafting standalone developer post...", "RUN")
-        page.goto("[https://x.com/home](https://x.com/home)", wait_until="domcontentloaded", timeout=30000)
+        page.goto("https://x.com/home", wait_until="domcontentloaded", timeout=30000)
         page.wait_for_timeout(3000)
 
         editor = page.locator('div[role="textbox"][data-testid="tweetTextarea_0"]').first
@@ -128,8 +128,7 @@ def quote_tweet_with_thought(page, art, tweet_text: str, tweet_url: str):
 
             input_box = page.locator('div[role="textbox"][data-testid="tweetTextarea_0"]').first
             if input_box.count() > 0:
-                for ch in commentary:
-                    input_box.type(ch, delay=random.randint(20, 45))
+                input_box.fill(reply_text)
                 page.wait_for_timeout(1000)
 
                 send_btn = page.locator('button[data-testid="tweetButton"]').first
@@ -144,7 +143,7 @@ def quote_tweet_with_thought(page, art, tweet_text: str, tweet_url: str):
 
 def process_feed(page, max_actions=10):
     log_terminal("FEED", f"Reading home feed with {MODEL_NAME}...", "RUN")
-    page.goto("[https://x.com/home](https://x.com/home)", wait_until="domcontentloaded", timeout=40000)
+    page.goto("https://x.com/home", wait_until="domcontentloaded", timeout=40000)
     page.wait_for_timeout(4000)
 
     # 35% chance to post standalone thought
@@ -152,7 +151,7 @@ def process_feed(page, max_actions=10):
         post_standalone_tweet(page)
         time.sleep(random.randint(15, 25))
 
-    for _ in range(4):
+    for _ in range(8):
         page.evaluate("window.scrollBy(0, 1400)")
         page.wait_for_timeout(1400)
 
@@ -167,7 +166,7 @@ def process_feed(page, max_actions=10):
                 continue
             tweet_url = link_el.get_attribute("href") or ""
             if not tweet_url.startswith("http"):
-                tweet_url = f"[https://x.com](https://x.com){tweet_url}"
+                tweet_url = f"https://x.com{tweet_url}"
 
             if has_interacted_with_url(tweet_url):
                 continue
@@ -240,8 +239,7 @@ def process_feed(page, max_actions=10):
                     input_box = page.locator('div[role="textbox"][data-testid="tweetTextarea_0"]').first
                     if input_box.count() > 0:
                         input_box.click()
-                        for ch in reply_text:
-                            input_box.type(ch, delay=random.randint(18, 42))
+                        input_box.fill(reply_text)
                         page.wait_for_timeout(800)
 
                         send_btn = page.locator('button[data-testid="tweetButton"]').first
@@ -280,3 +278,4 @@ def run():
 
 if __name__ == "__main__":
     run()
+

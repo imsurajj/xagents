@@ -28,7 +28,7 @@ start "" /b ollama serve >nul 2>&1
 set RETRY_COUNT=0
 :wait_ollama
 set /a RETRY_COUNT+=1
-timeout /t 2 >nul
+timeout /t 120 >nul
 curl -s http://127.0.0.1:11434/api/tags >nul 2>&1
 if %errorlevel% equ 0 goto ollama_ready
 
@@ -60,7 +60,7 @@ echo ----------------------- [ CYCLE END ] -------------------------
 echo.
 
 :: 5. Cooldown Interval
-echo [*] Sleeping for 2.5 hours (9000s) before next automatic cycle...
+echo [*] Sleeping for 2.5 hours (120s) before next automatic cycle...
 echo [*] You can minimize this window. Press Ctrl+C anytime to stop.
-timeout /t 9000
+timeout /t 120
 goto loop
