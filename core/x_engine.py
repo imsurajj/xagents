@@ -81,8 +81,15 @@ def parse_num(txt: str) -> int:
         return 0
 
 def post_standalone_tweet(page):
-    prompt = "Write an original, punchy observation about local model inference vs cloud API bills for developer agent loops."
-    text = ask_qwen(prompt)
+    prompt = """Write a high-signal, practical post about building AI agents, local LLM inference, or modern software tooling.
+Structure requirements:
+1. Hook & concrete technical observation.
+2. Practical architectural tip or trade-off.
+3. Engaging CTA question at the end to drive discussion.
+Hard constraint: Must be between 230 and 270 characters total (never exceed 280 characters). Do not use hashtags or preamble."""
+    text = ask_qwen(prompt).strip().strip('"')
+    if len(text) > 275:
+        text = text[:272].rsplit(' ', 1)[0] + '...'
     if not text or len(text) < 25:
         return
 
@@ -278,4 +285,5 @@ def run():
 
 if __name__ == "__main__":
     run()
+
 
