@@ -61,11 +61,18 @@ Directives:
 def has_interacted_with_url(tweet_url: str) -> bool:
     if not tweet_url:
         return False
+    import re
+    clean_url = tweet_url.split("?")[0].rstrip("/")
+    status_match = re.search(r"/status/(\d+)", clean_url)
+    tweet_id = status_match.group(1) if status_match else ""
+
     with get_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("SELECT id FROM x_history WHERE target_tweet_url = ?", (tweet_url,))
+        if tweet_id:
+            cursor.execute("SELECT id FROM x_history WHERE target_tweet_url LIKE ?", (f"%{tweet_id}%",))
+        else:
+            cursor.execute("SELECT id FROM x_history WHERE target_tweet_url = ?", (clean_url,))
         return cursor.fetchone() is not None
-
 def parse_num(txt: str) -> int:
     if not txt:
         return 0
