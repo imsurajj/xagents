@@ -33,3 +33,23 @@
 ### Creator Pattern: @claudeai
 1. Technical specialty: Claude's integration with design and document creation tools.
 2. Posting style: Short one-liners highlighting Claude's capabilities.
+
+### Creator Pattern: @VaibhavSisinty
+1. Technical specialty: Bootstrap engineering and AI agent monitoring.
+2. Posting style: Short one-liners.
+
+### Creator Pattern: @shadcn
+1. Technical specialty: Web development and AI model understanding
+2. Posting style: Short one-liners
+
+### Creator Pattern: @VaibhavSisinty
+1. Technical specialty: Bootstrap Engineering
+2. Posting style: Short one-liners
+
+### Creator Pattern: @shadcn
+1. Technical specialty: React and UI model performance
+2. Posting style: Short one-liners
+
+### Creator Pattern: @claudeai
+1. Technical specialty: Claude's integration with AI design tools and automatic workflow setup.
+2. Posting style: Short one-liners highlighting Claude's creative outputs.

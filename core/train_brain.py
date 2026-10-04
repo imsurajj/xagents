@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 import os
 import time
 import re
@@ -134,7 +134,7 @@ def run_training_from_targets():
 
     print(f"{ui_badge('FOUND', GREEN)} Queued {BOLD}{len(handles)}{RESET} creators from targets.md:\n")
     for h in handles:
-        print(f"       {DIM}├── @{h}{RESET}")
+        print(f"       {DIM}+-- @{h}{RESET}")
     print("")
 
     if not os.path.exists(BRAIN_PATH) or os.path.getsize(BRAIN_PATH) < 50:
@@ -163,10 +163,10 @@ def run_training_from_targets():
             try:
                 posts = harvest_user_posts(page, handle, max_posts=12)
                 if not posts:
-                    print(f"       {DIM}└── No tweets harvested from profile, skipping...{RESET}\n")
+                    print(f"       {DIM}+-- No tweets harvested from profile, skipping...{RESET}\n")
                     continue
 
-                print(f"       {DIM}├── Harvested:{RESET} {BOLD}{len(posts)}{RESET} recent posts")
+                print(f"       {DIM}+-- Harvested:{RESET} {BOLD}{len(posts)}{RESET} recent posts")
 
                 sample_str = "\n".join([f"- {p[:90]}" for p in posts[:4]])
                 prompt = f"""Posts from @{handle}:
@@ -177,7 +177,7 @@ Summarize in exactly 2 concise bullet points:
 2. Posting style (e.g. short one-liners, benchmark stats, questions).
 Output ONLY the 2 bullets:"""
 
-                sys.stdout.write(f"       {DIM}├── Synthesizing with {MODEL_NAME}...{RESET}")
+                sys.stdout.write(f"       {DIM}+-- Synthesizing with {MODEL_NAME}...{RESET}")
                 sys.stdout.flush()
 
                 analysis = prompt_qwen_lightweight(prompt)
@@ -186,16 +186,16 @@ Output ONLY the 2 bullets:"""
                     entry = f"\n### Creator Pattern: @{handle}\n{analysis}\n"
                     with open(BRAIN_PATH, "a", encoding="utf-8") as f:
                         f.write(entry)
-                    print(f"       {GREEN}├── Memory Saved:{RESET} Appended to brain.md")
+                    print(f"       {GREEN}+-- Memory Saved:{RESET} Appended to brain.md")
 
                 for remaining in range(3, 0, -1):
-                    sys.stdout.write(f"\r       {YELLOW}└── Hardware cooldown:{RESET} {remaining}s remaining... ")
+                    sys.stdout.write(f"\r       {YELLOW}+-- Hardware cooldown:{RESET} {remaining}s remaining... ")
                     sys.stdout.flush()
                     time.sleep(1)
-                sys.stdout.write(f"\r       {GREEN}└── Hardware cooldown:{RESET} ready.                  \n\n")
+                sys.stdout.write(f"\r       {GREEN}+-- Hardware cooldown:{RESET} ready.                  \n\n")
 
             except Exception as loop_err:
-                print(f"       {RED}└── Skipped @{handle}:{RESET} {loop_err}\n")
+                print(f"       {RED}+-- Skipped @{handle}:{RESET} {loop_err}\n")
                 continue
 
         context.close()

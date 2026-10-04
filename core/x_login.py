@@ -1,4 +1,4 @@
-﻿import os
+import os
 from playwright.sync_api import sync_playwright
 
 USER_DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "x_user_data"))

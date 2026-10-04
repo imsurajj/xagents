@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 import os
 import time
 import random
@@ -14,7 +14,7 @@ BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BRAIN_PATH = os.path.join(BASE_DIR, "brain.md")
 AUTH_FILE = os.path.join(BASE_DIR, "x_auth.json")
 OLLAMA_URL = "[http://127.0.0.1:11434/api/generate](http://127.0.0.1:11434/api/generate)"
-MODEL_NAME = "qwen3.6:latest"
+MODEL_NAME = "qwen2.5:3b"
 
 def log_terminal(stage, message, level="INFO"):
     ts = datetime.now().strftime("%H:%M:%S")

@@ -1,4 +1,4 @@
-﻿from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright
 
 def connect_brave():
     print("[*] Connecting to live Brave instance on port 9222...")
